@@ -1,8 +1,5 @@
-
-
-
-
-from graph import Graph, Tensor
+from graph import Graph
+from tensor import Tensor
 
 g = Graph()
 
