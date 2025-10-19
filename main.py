@@ -1,0 +1,25 @@
+
+
+
+
+from graph import Graph, Tensor
+
+g = Graph()
+
+y_hat = Tensor(value=3, requires_grad=True, graph=g)
+y = Tensor(value=5, requires_grad=False, graph=g)
+
+# print(y,y_hat)
+# ans = y_hat + y
+# print(ans)
+# print(id(y_hat), y_hat.id)
+# y_hat.value = 4
+# print(y_hat-y)
+
+
+# print(g.nodes)
+
+ans = y - y_hat
+print(ans)
+ans.backward()
+print("y_hat grad:", y_hat.grad)
