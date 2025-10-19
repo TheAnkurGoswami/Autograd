@@ -3,8 +3,6 @@
 class Node:
     def __init__(self):
         self.id = id(self)
-        self._inputs = []
-
 
 class Operator(Node):
     def __init__(self):
@@ -26,48 +24,57 @@ class Graph:
 class Add(Operator):
     def __init__(self, left: Node, right: Node):
         super().__init__()
+        print(self.__class__, left, right)
         self.left = left
         self.right = right
 
     def forward(self):
         return Tensor(
             value = self.left.value + self.right.value,
-            requires_grad=self.left.requires_grad or self.right.requires_grad)
+            requires_grad=self.left.requires_grad or self.right.requires_grad,
+            graph=self.left.graph,
+            parent=self)
     
-    def backward(self):
-        self.left.grad = 1
-        self.right.right = 1
+    def backward(self, grad):
+        self.left.backward(grad * 1)
+        self.right.backward(grad * 1)
     
 
 class Mul(Operator):
     def __init__(self, left: Node, right: Node):
         super().__init__()
-        self.left = left
-        self.right = right
+        print(self.__class__, left, right)
+        self.left: Tensor = left
+        self.right: Tensor = right
 
     def forward(self):
         return Tensor(
             value = self.left.value * self.right.value,
-            requires_grad=self.left.requires_grad or self.right.requires_grad)
+            requires_grad=self.left.requires_grad or self.right.requires_grad,
+            graph=self.left.graph,
+            parent=self)
     
-    def backward(self):
-        grad_left = self.right
-        grad_right = self.left
-        return grad_left, grad_right
+    def backward(self, grad):
+        grad_left = self.right.value
+        grad_right = self.left.value
+        self.left.backward(grad * grad_left)
+        self.right.backward(grad * grad_right)
 
 
 class Tensor(Node):
-    def __init__(self, value, requires_grad=False, graph=None):
+    def __init__(self, value, requires_grad: bool=False, graph=None, parent=None):
         super().__init__()
         self.value = value
         self.requires_grad = requires_grad
-        self.grad = None
+        self.grad = 0
         self.operator = None
         self.graph = graph
+        self.parent = parent
         self.graph.add_node(self) if graph else None
 
     def __repr__(self):
-        return f"Tensor(value={self.value}, requires_grad={self.requires_grad})"
+        parent_str = f", parent={self.parent}" if self.parent else ''
+        return f"Tensor(value={self.value}, requires_grad={self.requires_grad}{parent_str}, id={self.id})"
     
     def __add__(self, other):
         if isinstance(other, Tensor):
@@ -82,7 +89,7 @@ class Tensor(Node):
         return NotImplemented
     
     def __neg__(self):
-        mul = Mul(self, Tensor(-1, graph=self.graph))
+        mul = Mul(Tensor(-1, graph=self.graph), self)
         return mul.forward()
     
     def __sub__(self, other):
@@ -91,3 +98,10 @@ class Tensor(Node):
             add = Add(self, neg_other)
             return add.forward()
         return NotImplemented
+    
+    def backward(self, grad=1):
+        if self.requires_grad:
+            self.grad += grad
+            print(self, self.__class__, self.grad)
+            if self.parent:
+                self.parent.backward(grad)
