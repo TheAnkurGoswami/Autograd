@@ -1,12 +1,10 @@
-from graph import Node
 from operators.base import Operator
 from tensor import Tensor
 
 
 class Mul(Operator):
-    def __init__(self, left: Node, right: Node):
+    def __init__(self, left: Tensor, right: Tensor):
         super().__init__()
-        print(self.__class__, left, right)
         self.left: Tensor = left
         self.right: Tensor = right
 

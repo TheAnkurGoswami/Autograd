@@ -39,6 +39,10 @@ class Tensor(Node):
             add = get_operator("add")(self, neg_other)
             return add.forward()
         return NotImplemented
+    
+    def __pow__(self, power):
+        power_op = get_operator("pow")(self, power)
+        return power_op.forward()
 
     def backward(self, grad=1):
         if self.requires_grad:

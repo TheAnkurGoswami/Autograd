@@ -16,7 +16,11 @@ y = Tensor(value=5, requires_grad=False, graph=g)
 
 # print(g.nodes)
 
-ans = y - y_hat
-print(ans)
-ans.backward()
-print("y_hat grad:", y_hat.grad)
+# ans = y - y_hat
+# print(ans)
+# ans.backward()
+# print("y_hat grad:", y_hat.grad)
+
+
+y_hat = Tensor(value=3, requires_grad=True)
+print(y_hat**4)
