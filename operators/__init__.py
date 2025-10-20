@@ -1,5 +1,3 @@
-
-
 def get_operator(name: str):
     from operators.add import Add
     from operators.mul import Mul

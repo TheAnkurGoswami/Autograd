@@ -15,14 +15,14 @@ class Power(Operator):
         if self.pow_tree.get(self.pow, None):
             # print("Power tree hit for pow =", self.pow)
             return self.pow_tree[self.pow]
-        
+
         pow_left = int(self.pow // 2)
         pow_right = self.pow - pow_left
 
-        self.left = Power(self.base, pow_left, self.pow_tree)
-        self.right = Power(self.base, pow_right, self.pow_tree)
-        result = Mul(self.left.forward(), self.right.forward())
-        self.pow_tree[self.pow] = result.forward()
+        left = Power(self.base, pow_left, self.pow_tree)
+        right = Power(self.base, pow_right, self.pow_tree)
+        self.mul = Mul(left.forward(), right.forward())
+        self.pow_tree[self.pow] = self.mul.forward()
         return Tensor(
             value=self.pow_tree[self.pow].value,
             requires_grad=self.base.requires_grad,
@@ -31,4 +31,4 @@ class Power(Operator):
         )
 
     def backward(self, grad):
-        ...
+        self.mul.backward(grad)

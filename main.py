@@ -23,4 +23,6 @@ y = Tensor(value=5, requires_grad=False, graph=g)
 
 
 y_hat = Tensor(value=3, requires_grad=True)
-print(y_hat**4)
+ans = y_hat**4
+ans.backward()
+print(ans.grad, y_hat.grad)
