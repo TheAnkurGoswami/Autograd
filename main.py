@@ -1,8 +1,5 @@
-
-
-
-
-from graph import Graph, Tensor
+from graph import Graph
+from tensor import Tensor
 
 g = Graph()
 
@@ -19,7 +16,13 @@ y = Tensor(value=5, requires_grad=False, graph=g)
 
 # print(g.nodes)
 
-ans = y - y_hat
-print(ans)
+# ans = y - y_hat
+# print(ans)
+# ans.backward()
+# print("y_hat grad:", y_hat.grad)
+
+
+y_hat = Tensor(value=3, requires_grad=True)
+ans = y_hat**4
 ans.backward()
-print("y_hat grad:", y_hat.grad)
+print(ans.grad, y_hat.grad)
